@@ -8,8 +8,25 @@ function detectLang(req: NextRequest): string {
   return detectLangFromHeader(req.headers.get("accept-language") ?? "");
 }
 
+// A multipart body without a boundary can't be parsed. Next.js treats a
+// multipart POST to a page as a possible Server Action and hands it to
+// undici's FormData parser, which throws "Failed to parse body as FormData".
+// Browsers always set the boundary, so only malformed clients (mostly
+// scanners probing RSC endpoints) send this: refuse it here instead of
+// letting it reach the renderer and surface as an error.
+function isMalformedMultipart(req: NextRequest): boolean {
+  if (req.method !== "POST") return false;
+  const contentType = req.headers.get("content-type")?.toLowerCase() ?? "";
+  if (!contentType.startsWith("multipart/form-data")) return false;
+  return !/;\s*boundary=("[^"]+"|[^\s;]+)/.test(contentType);
+}
+
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
+
+  if (isMalformedMultipart(req)) {
+    return new Response("Bad Request", { status: 400 });
+  }
 
   if (process.env.STAGING_PASSWORD && !AUTH_PATHS.includes(pathname)) {
     const auth = req.headers.get("authorization");
