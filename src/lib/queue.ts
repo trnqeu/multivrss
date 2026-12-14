@@ -24,6 +24,7 @@ const globalForQueue = global as unknown as {
   feedScanQueue: Queue<Record<string, never>>
   savedFadingQueue: Queue<Record<string, never>>
   savedEncounterQueue: Queue<SavedEncounterJobData>
+  dailyPicksQueue: Queue<Record<string, never>>
 }
 
 export const feedSyncQueue =
@@ -74,9 +75,23 @@ export const savedEncounterQueue =
     },
   })
 
+// Drives the nightly "Today's picks" edition. See src/lib/daily-picks.ts.
+export const dailyPicksQueue =
+  globalForQueue.dailyPicksQueue ??
+  new Queue<Record<string, never>>('daily-picks', {
+    connection,
+    defaultJobOptions: {
+      attempts: 2,
+      backoff: { type: 'exponential', delay: 60_000 },
+      removeOnComplete: 30,
+      removeOnFail: 50,
+    },
+  })
+
 if (process.env.NODE_ENV !== 'production') {
   globalForQueue.feedSyncQueue = feedSyncQueue
   globalForQueue.feedScanQueue = feedScanQueue
   globalForQueue.savedFadingQueue = savedFadingQueue
   globalForQueue.savedEncounterQueue = savedEncounterQueue
+  globalForQueue.dailyPicksQueue = dailyPicksQueue
 }

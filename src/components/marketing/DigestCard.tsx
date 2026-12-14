@@ -204,11 +204,14 @@ function DigestIntentResumer({ items }: { items: DigestItem[] }) {
 
 interface CardProps {
   item: DigestItem;
+  // Language of the article, when it can differ from the page's (e.g. an
+  // English pick on /it/today).
+  lang?: string;
 }
 
 // Renders a single digest-item block — see
 // public/design-handoffs/design_handoff_digest for the visual spec.
-export function DigestCard({ item }: CardProps) {
+export function DigestCard({ item, lang }: CardProps) {
   const { isSaved, isSubscribed, isPending, errorFor, save, addFeed, strings } = useDigestContext();
 
   const saved = isSaved(item.url);
@@ -217,7 +220,7 @@ export function DigestCard({ item }: CardProps) {
   const error = errorFor(item.id);
 
   return (
-    <div className="digest-item">
+    <div className="digest-item" lang={lang}>
       <div className="digest-item__source">
         {item.sourceName}
         {item.feedCategory && (

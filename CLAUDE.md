@@ -37,6 +37,13 @@ Manual integration checks (`tsconfig.test.json` uses CommonJS — main tsconfig 
 npx tsx --tsconfig tsconfig.test.json tests/test-rss.ts
 ```
 
+Feed health of the suggested sources (or a JSON list of candidates `[{ "name", "url" }]` to vet new ones), and a Today's picks edition by hand:
+
+```bash
+npx tsx --env-file=.env --tsconfig tsconfig.test.json scripts/check-suggested-feeds.ts [candidates.json]
+npx tsx --env-file=.env --tsconfig tsconfig.test.json scripts/build-daily-picks.ts
+```
+
 Saved-item fading by hand (local DB only; moves a user's saved items back in time, `--run` then runs the nightly pass for all users):
 
 ```bash
@@ -62,6 +69,7 @@ npx tsx --env-file=.env --tsconfig tsconfig.test.json scripts/fading-time-travel
 src/app/
   [lang]/(marketing)/     Localized public marketing site (en/it) at /[lang]
     page.tsx              Landing page
+    today/                "Today's picks": the latest daily edition (src/lib/daily-picks.ts), static header + list streamed at request time (connection(), no DB at build) and cached under the `daily-picks` tag
     blog/, guide/, sources/, manifesto/   Marketing content pages (guide ends with the feed URL tips, src/components/marketing/GuideTips.tsx; /tips redirects to /guide#tips in next.config.ts; manifesto text lives in content/manifesto/{en,it}.md)
   u/[username]/           Private dashboard shell (layout.tsx enforces auth + username match)
     page.tsx              Feed list (all feeds)
@@ -69,7 +77,7 @@ src/app/
     source/[slug]/        Source-filtered feed
     read/[itemId]/        Reader Mode — full extracted article text (Readability); FeedItem by default, or a SavedLink when the URL has `?type=savedLink`
     saved/                Reading list (saved links)
-    suggested/            Suggested feeds directory
+    suggested/            Suggested feeds directory, with the Today's picks section (src/components/TodayPicks.tsx) on top
     settings/
       account/            Account security settings (password, danger zone)
       api-keys/           Personal access tokens for external tools (Premium)
@@ -86,7 +94,7 @@ src/app/
     saved/route.ts, saved/[id]/tags/route.ts   Saved items: GET list (session or API key; stage + fadesAt, never a touch), POST save; tagging
     saved/touch/route.ts  sendBeacon target for saved-item fading touches (session cookie only, same-origin, client events only)
     cron/sync/route.ts    Bearer-token cron (CRON_SECRET), syncs stale feeds
-    internal/revalidate/route.ts  Internal-secret-gated cache revalidation
+    internal/revalidate/route.ts  Internal-secret-gated cache revalidation: `{ userId }` for a user's caches, or `{ scope: "daily-picks" }` for the shared Today's picks edition (the only non-user scope accepted)
     search/route.ts       Full-text search (Postgres, see src/lib/search.ts)
     health/route.ts       Health check for deploy pipeline
     openapi/route.ts      OpenAPI schema
@@ -108,7 +116,7 @@ src/app/
 src/lib/
   auth.ts                 NextAuth options + custom Prisma adapter (auto-generates username)
   prisma.ts               Prisma singleton (pg.Pool + @prisma/adapter-pg)
-  rss.ts                  Feed URL validation (DNS + private IP check) + ingestion/sync; safeFetchText() also used by reader.ts
+  rss.ts                  Feed URL validation (DNS + private IP check) + ingestion/sync; safeFetchText() also used by reader.ts. Feeds over the 2MB body cap (big podcast feeds) are read up to the cap and cut after the last complete item (truncateFeedXml), keeping the newest entries
   reader.ts               getReadableArticle() — Reader Mode: SSRF-guarded fetch + Readability extraction + sanitize-html, Redis-cached (7-day TTL, keyed by article link)
   search.ts               searchAllForUser() — Postgres full-text search (tsvector/GIN) across FeedItem + SavedLink, parameterized $queryRaw
   opml.ts                 Dependency-free OPML parse/build (parseOpml/buildOpml) — regex-scans <outline> elements, never processes DOCTYPE/entities so an uploaded file can't trigger XXE
@@ -130,13 +138,16 @@ src/lib/
   i18n/                   Dictionary-based i18n (en/it) for marketing routes; Dictionary["digest"] holds the SAVE/ADD FEED button strings for the blog Digest rubric
   blog.ts                 Markdown blog post loader. Optional `canonical` frontmatter (a path) makes a post republished elsewhere point its canonical there and drops it from the sitemap (the July "Perché internet mi odia" posts defer to /[lang]/manifesto). A post's optional `digestItems` frontmatter array (id/title/url/sourceName/feedUrl?/feedCategory?/blurb?, `id` required) drives the "MultivRSS Digest" rubric: the body places each pick inline with a `::digest[id]` marker on its own line; renderPostSegments() splits content on those markers into an ordered [{prose html} | {digest item}] list (any digestItems entry never referenced by a marker is appended at the end, frontmatter order) and throws — failing `next build` — if a marker references an unknown id. Rendered by src/components/marketing/DigestCard.tsx (DigestProvider + DigestCard) as SAVE + (if feedUrl set) ADD FEED cards: saved/subscribed status is resolved client-side after hydration via getDigestStatus() (src/app/actions/digest.ts) — blog pages are static and shared across users, so this can't be baked in at build time — and the two buttons call saveDigestLink()/addDigestFeedSource() imperatively (optimistic UI, no reload). A logged-out click redirects through /login?callbackUrl=<post path>?intent=save|feed&... and DigestCard's intent-resume effect finishes the action on return.
   frontpage.ts            Landing page data (stats, featured content)
-  suggested-feeds.ts      Suggested feeds directory data
+  suggested-feeds.ts      Suggested feeds directory data (optional `lang: "it"` per feed; omitted means English). Check every URL with scripts/check-suggested-feeds.ts
+  daily-picks.ts          buildDailyEdition(): nightly "Today's picks". Fetches every suggested feed (SSRF-safe fetchAndParseFeed + DomainGate), stores up to 3 picks per category in DailyPick (title, excerpt ≤220 chars, link; never full text), replaces the same day's edition, keeps 30 days. Logs suggested feeds that fail or come back empty
+  daily-picks-select.ts   selectPicks(): pure selection (36h window, 72h fallback per category, 1 per source, no repeats within 14 days, date-seeded order)
+  daily-picks-edition.ts  getLatestDailyEdition(): "use cache" read for the page; kept apart so the worker never imports next/cache
   youtube.ts              YouTube feed source support
   queue.ts, redis.ts      Background job queue (Redis-backed)
   revalidate.ts           Shared cache revalidation helpers
   cors.ts                 CORS handling for the extension/share-target origin
 
-src/workers/feed-sync.ts  Background worker process: feed syncing, nightly saved-item fading (04:30), fading encounters
+src/workers/feed-sync.ts  Background worker process: feed syncing, nightly saved-item fading (04:30), fading encounters, Today's picks edition (05:00 UTC, then revalidates the `daily-picks` tag)
 src/proxy.ts              Request proxy (Next.js 16 convention — not middleware.ts)
 tests/unit/               Vitest unit tests
 ```
@@ -238,6 +249,7 @@ Every new component, page, or feature must satisfy these before merge. Treat fai
 - `FeedSource`: unique by `[categoryId, url]`, globally unique `slug`
 - `FeedItem`: unique by `[sourceId, externalId]` (NOT globally unique) — `externalId` used to deduplicate on upsert
 - `PasswordResetToken`: per-user
+- `DailyPick`: global (no userId), one row per article of a daily edition, unique `[editionDate, urlKey]`
 - `Tag`: user-scoped; applied to both `SavedLink` and `FeedItem` via join tables
 - Saved-item fading: `SavedLink.stage` (`SavedStage` enum: VIVID/GIST/TRACE), `stability` (days, `CHECK > 0`), `lastTouchedAt`, `urlKey`; the same state for a saved article lives on `FeedItem.saveStage`/`saveStability`/`saveTouchedAt`/`saveUrlKey`, set only while `savedAt` is set. `User.savedFading`, `savedFadingSince`, `savedFadingNoticeSeenAt`. Retrievability is never stored
 - Cascade deletes: `Category → FeedSource → FeedItem`

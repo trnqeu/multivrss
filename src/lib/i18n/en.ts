@@ -258,6 +258,18 @@ export const en: Dictionary = {
     cta: "→ CREATE YOUR ACCOUNT",
     secondaryCta: "READ THE BLOG ↗",
   },
+  todayPage: {
+    kicker: "TODAY'S PICKS",
+    h1: "Worth reading today.",
+    introBody:
+      "Every morning we pick a few fresh articles from the sources we suggest, a handful per topic. Nothing here is tailored to you or ranked by clicks: just recent pieces from feeds we trust, picked a little differently each day. Save the ones you like, or add their source to your feeds.",
+    editionLabel: "EDITION",
+    picksLabel: "PICKS",
+    updatedNote: "NEW EDITION EVERY DAY AT 05:00 UTC · NO ACCOUNT NEEDED TO BROWSE",
+    loading: "Loading today's picks…",
+    emptyState: "Today's edition isn't ready yet. Come back in a little while.",
+    allSourcesCta: "Browse all sources →",
+  },
   digest: {
     saveLabel: "Save",
     savedLabel: "Saved",

@@ -67,6 +67,8 @@ MultivRSS is part of [Undurable](https://undurable.com), a lab that takes infini
 **Discovery & import/export**
 - A curated public suggested-feeds directory with search, category filters,
   and bulk-add.
+- Today's picks: every morning a few fresh articles per topic from the
+  suggested sources, picked automatically, with one-click save or add feed.
 - Import feed sources from OPML or CSV; import saved links from Pocket,
   Instapaper, or generic CSV. Export either as CSV.
 
@@ -142,7 +144,7 @@ default and Server Actions handle mutations.
 
 | Path | Access | What it is |
 |------|--------|------------|
-| `/`, `/en`, `/it` | Public | Marketing site: landing, manifesto, blog, guide (with feed URL tips), suggested sources |
+| `/`, `/en`, `/it` | Public | Marketing site: landing, manifesto, blog, guide (with feed URL tips), suggested sources, today's picks (`/today`) |
 | `/login`, `/register`, `/forgot-password` | Public | Auth flows |
 | `/u/{username}` | Owner only | Private dashboard: all feeds, inline full-text search (`?q=`) |
 | `/u/{username}/category/{slug}`, `/source/{slug}` | Owner only | Category- / source-filtered feed |
