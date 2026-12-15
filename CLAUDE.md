@@ -77,7 +77,7 @@ src/app/
     source/[slug]/        Source-filtered feed
     read/[itemId]/        Reader Mode — full extracted article text (Readability); FeedItem by default, or a SavedLink when the URL has `?type=savedLink`
     saved/                Reading list (saved links)
-    suggested/            Suggested feeds directory (default view) and Today's picks (`?view=today`, src/components/TodayPicks.tsx), switched by two tab links
+    suggested/            Today's picks (default view, src/components/TodayPicks.tsx) and the suggested feeds directory (`?view=sources`), switched by two tab links
     settings/
       account/            Account security settings (password, danger zone)
       api-keys/           Personal access tokens for external tools (Premium)

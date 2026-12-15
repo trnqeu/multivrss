@@ -9,7 +9,7 @@ interface Props {
   view: "sources" | "today";
   // Server-rendered view switcher (Sources / Today's picks).
   tabs: ReactNode;
-  // Server-rendered "Today's picks" section, only passed for that view.
+  // Server-rendered "Today's picks" section (default view), only passed for that view.
   todayPicks: ReactNode;
 }
 

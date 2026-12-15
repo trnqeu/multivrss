@@ -21,7 +21,7 @@ type SuggestedView = "sources" | "today";
 export default async function SuggestedPage({ params, searchParams }: SuggestedPageProps) {
   const { username } = await params;
   const { view: rawView } = await searchParams;
-  const view: SuggestedView = rawView === "today" ? "today" : "sources";
+  const view: SuggestedView = rawView === "sources" ? "sources" : "today";
   const session = await getServerSession(authOptions);
   if (!session) return notFound();
   if (session.user.username !== username) notFound();
@@ -43,12 +43,12 @@ export default async function SuggestedPage({ params, searchParams }: SuggestedP
   );
 }
 
-// Switches between the feed directory (default) and today's picks. Plain
-// links (?view=today), so each view has its own URL and Back works.
+// Switches between today's picks (default) and the feed directory. Plain
+// links (?view=sources), so each view has its own URL and Back works.
 function SuggestedTabs({ username, view }: { username: string; view: SuggestedView }) {
   const tabs: { id: SuggestedView; label: string; href: string }[] = [
-    { id: "sources", label: "Sources", href: `/u/${username}/suggested` },
-    { id: "today", label: "Today's picks", href: `/u/${username}/suggested?view=today` },
+    { id: "today", label: "Today's picks", href: `/u/${username}/suggested` },
+    { id: "sources", label: "Sources", href: `/u/${username}/suggested?view=sources` },
   ];
   return (
     <nav aria-label="Suggested views" className="px-6 pt-6 pb-4 flex gap-2">
