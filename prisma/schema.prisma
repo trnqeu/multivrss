@@ -227,3 +227,25 @@ model FeedItemTag {
 
   @@id([feedItemId, tagId])
 }
+
+// One article in a daily "Today's picks" edition (src/lib/daily-picks.ts):
+// picked nightly by the worker from the public SUGGESTED_FEEDS list. Global,
+// not tied to any user; holds only a title, a short excerpt and the link.
+model DailyPick {
+  id          String    @id @default(cuid())
+  editionDate DateTime  @db.Date
+  rank        Int
+  category    String
+  sourceName  String
+  feedUrl     String
+  lang        String    @default("en")
+  title       String
+  link        String
+  urlKey      String
+  excerpt     String
+  pubDate     DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@unique([editionDate, urlKey])
+  @@index([editionDate, rank])
+}

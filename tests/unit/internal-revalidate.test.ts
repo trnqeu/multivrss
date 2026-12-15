@@ -68,4 +68,22 @@ describe('POST /api/internal/revalidate', () => {
     expect(res.status).toBe(200)
     await expect(res.json()).resolves.toEqual({ ok: true })
   })
+
+  it('revalidates only the daily picks tag for the daily-picks scope', async () => {
+    const res = await POST(makeRequest({ scope: 'daily-picks' }, SECRET))
+    expect(res.status).toBe(200)
+    expect(mockedRevalidateTag).toHaveBeenCalledTimes(1)
+    expect(mockedRevalidateTag).toHaveBeenCalledWith('daily-picks', 'max')
+  })
+
+  it('rejects an unknown scope without a userId', async () => {
+    const res = await POST(makeRequest({ scope: 'everything' }, SECRET))
+    expect(res.status).toBe(400)
+    expect(mockedRevalidateTag).not.toHaveBeenCalled()
+  })
+
+  it('requires the secret for the daily-picks scope too', async () => {
+    const res = await POST(makeRequest({ scope: 'daily-picks' }))
+    expect(res.status).toBe(401)
+  })
 })

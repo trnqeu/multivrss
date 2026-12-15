@@ -1,5 +1,6 @@
 import { revalidateTag } from 'next/cache'
 import { frontpageTag } from '@/app/actions/shared'
+import { DAILY_PICKS_TAG } from '@/lib/revalidate'
 
 export async function POST(request: Request) {
   const secret = request.headers.get('x-internal-secret')
@@ -7,11 +8,17 @@ export async function POST(request: Request) {
     return Response.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  let body: { userId?: unknown }
+  let body: { userId?: unknown; scope?: unknown }
   try {
     body = await request.json()
   } catch {
     return Response.json({ error: 'Invalid JSON' }, { status: 400 })
+  }
+
+  // Shared, non-user cache: only this one fixed scope is accepted.
+  if (body?.scope === 'daily-picks') {
+    revalidateTag(DAILY_PICKS_TAG, 'max')
+    return Response.json({ ok: true })
   }
 
   const { userId } = body

@@ -92,6 +92,18 @@ export interface Dictionary {
     cta: string;
     secondaryCta: string;
   };
+  // "Today's picks" page (/[lang]/today, src/lib/daily-picks.ts).
+  todayPage: {
+    kicker: string;
+    h1: string;
+    introBody: string;
+    editionLabel: string;
+    picksLabel: string;
+    updatedNote: string;
+    loading: string;
+    emptyState: string;
+    allSourcesCta: string;
+  };
   // Button/status strings for the digest-item cards rendered inside
   // "MultivRSS Digest" blog posts — see DigestItem in src/lib/blog.ts and
   // src/components/marketing/DigestCard.tsx.

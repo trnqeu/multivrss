@@ -7,7 +7,7 @@ const SOURCES = [
   { cat: "CULTURE", name: "The Verge", domain: "theverge.com" },
   { cat: "MUSIC", name: "AllMusic", domain: "allmusic.com" },
   { cat: "SCIENCE", name: "Noema Magazine", domain: "noemamag.com" },
-  { cat: "PODCAST", name: "Lex Fridman Podcast", domain: "lexfridman.com" },
+  { cat: "PODCAST", name: "Hard Fork", domain: "nytimes.com" },
 ] as const;
 
 interface Props {

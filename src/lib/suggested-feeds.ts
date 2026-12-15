@@ -4,6 +4,9 @@ export type SuggestedFeed = {
     domain: string;
     description: string;
     category: string;
+    // Language of the feed's articles. Omitted means English. Used to set
+    // `lang` on article titles (e.g. English picks shown under /it).
+    lang?: "en" | "it";
 };
 
 export type SuggestedCategory = {
@@ -13,13 +16,6 @@ export type SuggestedCategory = {
 
 export const SUGGESTED_FEEDS: SuggestedFeed[] = [
   // CULTURE
-  {
-    name: "The Guardian: Books",
-    url: "https://www.theguardian.com/books/rss",
-    domain: "theguardian.com",
-    description: "Book reviews, author interviews, and literary news from The Guardian.",
-    category: "CULTURE",
-  },
   {
     name: "The Conversation (English)",
     url: "https://theconversation.com/articles.atom?language=en",
@@ -112,13 +108,6 @@ export const SUGGESTED_FEEDS: SuggestedFeed[] = [
     category: "CULTURE",
   },
   {
-    name: "Washington Post: The Optimist",
-    url: "https://www.washingtonpost.com/arcio/rss/category/lifestyle/inspired-life/",
-    domain: "washingtonpost.com",
-    description: "Uplifting stories and personal essays from The Washington Post's Inspired Life section.",
-    category: "CULTURE",
-  },
-  {
     name: "Henrik Karlsson: Escaping Flatland",
     url: "https://www.henrikkarlsson.xyz/feed",
     domain: "henrikkarlsson.xyz",
@@ -132,19 +121,93 @@ export const SUGGESTED_FEEDS: SuggestedFeed[] = [
     description: "New and revised entries from the Stanford Encyclopedia of Philosophy.",
     category: "CULTURE",
   },
+  {
+    name: "Aeon",
+    url: "https://aeon.co/feed.rss",
+    domain: "aeon.co",
+    description: "Long-form essays on philosophy, science, psychology, and culture.",
+    category: "CULTURE",
+  },
+  {
+    name: "Psyche",
+    url: "https://psyche.co/feed",
+    domain: "psyche.co",
+    description: "Essays and guides on living well, from Aeon's sister magazine.",
+    category: "CULTURE",
+  },
+  {
+    name: "The Marginalian",
+    url: "https://www.themarginalian.org/feed/",
+    domain: "themarginalian.org",
+    description: "Maria Popova on books, art, science, and the meaning of life.",
+    category: "CULTURE",
+  },
+  {
+    name: "The Public Domain Review",
+    url: "https://publicdomainreview.org/rss.xml",
+    domain: "publicdomainreview.org",
+    description: "Curious and beautiful works from the history of art, literature, and ideas.",
+    category: "CULTURE",
+  },
+  {
+    name: "kottke.org",
+    url: "https://feeds.kottke.org/main",
+    domain: "kottke.org",
+    description: "Jason Kottke's long-running blog of interesting links and ideas.",
+    category: "CULTURE",
+  },
+  {
+    name: "Atlas Obscura",
+    url: "https://www.atlasobscura.com/feeds/latest",
+    domain: "atlasobscura.com",
+    description: "Hidden wonders, odd places, and unusual stories from around the world.",
+    category: "CULTURE",
+  },
+  {
+    name: "The Pudding",
+    url: "https://pudding.cool/feed/index.xml",
+    domain: "pudding.cool",
+    description: "Visual essays that explain culture with data.",
+    category: "CULTURE",
+  },
+  {
+    name: "Il Tascabile",
+    url: "https://www.iltascabile.com/feed/",
+    domain: "iltascabile.com",
+    description: "Italian magazine of essays on culture, science, and society.",
+    category: "CULTURE",
+    lang: "it",
+  },
+  {
+    name: "Doppiozero",
+    url: "https://www.doppiozero.com/rss.xml",
+    domain: "doppiozero.com",
+    description: "Italian cultural magazine: books, art, cinema, and ideas.",
+    category: "CULTURE",
+    lang: "it",
+  },
+  {
+    name: "Rivista Studio",
+    url: "https://www.rivistastudio.com/feed/",
+    domain: "rivistastudio.com",
+    description: "Italian magazine on culture, media, and contemporary life.",
+    category: "CULTURE",
+    lang: "it",
+  },
+  {
+    name: "Il Sole 24 Ore: Cultura",
+    url: "https://www.ilsole24ore.com/rss/cultura.xml",
+    domain: "ilsole24ore.com",
+    description: "Culture section of the Italian daily Il Sole 24 Ore.",
+    category: "CULTURE",
+    lang: "it",
+  },
   // DESIGN
   {
     name: "Michele De Lucchi's Substack",
     url: "https://micheledelucchi.substack.com/feed",
     domain: "micheledelucchi.substack.com",
     description: "Notes and reflections from designer Michele De Lucchi.",
-    category: "DESIGN",
-  },
-  {
-    name: "A List Apart",
-    url: "https://alistapart.com/main/feed/",
-    domain: "alistapart.com",
-    description: "For people who make websites: design, code, content.",
     category: "DESIGN",
   },
   {
@@ -166,6 +229,27 @@ export const SUGGESTED_FEEDS: SuggestedFeed[] = [
     url: "https://www.architecturalrecord.com/rss/articles",
     domain: "architecturalrecord.com",
     description: "Architecture news, projects, and industry analysis from Architectural Record.",
+    category: "DESIGN",
+  },
+  {
+    name: "Dezeen",
+    url: "https://www.dezeen.com/feed/",
+    domain: "dezeen.com",
+    description: "Architecture, interiors, and design news and projects.",
+    category: "DESIGN",
+  },
+  {
+    name: "It's Nice That",
+    url: "https://feeds2.feedburner.com/itsnicethat/SlXC",
+    domain: "itsnicethat.com",
+    description: "Graphic design, illustration, and creative work worth seeing.",
+    category: "DESIGN",
+  },
+  {
+    name: "Colossal",
+    url: "https://www.thisiscolossal.com/feed/",
+    domain: "thisiscolossal.com",
+    description: "Contemporary art, craft, and visual culture.",
     category: "DESIGN",
   },
   // HUMOR
@@ -247,6 +331,14 @@ export const SUGGESTED_FEEDS: SuggestedFeed[] = [
     description: "News, interviews, and reviews from the alternative and rock music scene.",
     category: "MUSIC",
   },
+  {
+    name: "Rockit",
+    url: "https://www.rockit.it/rss",
+    domain: "rockit.it",
+    description: "Italian independent music: news, reviews, and interviews.",
+    category: "MUSIC",
+    lang: "it",
+  },
   // NEWS
   {
     name: "404 Media",
@@ -257,14 +349,14 @@ export const SUGGESTED_FEEDS: SuggestedFeed[] = [
   },
   {
     name: "BBC News",
-    url: "https://www.bbci.co.uk/news/rss.xml",
+    url: "https://feeds.bbci.co.uk/news/rss.xml",
     domain: "bbc.co.uk",
     description: "Top stories from BBC News.",
     category: "NEWS",
   },
   {
     name: "Kagi News: World",
-    url: "https://news.kagi.com/world.rss",
+    url: "https://news.kagi.com/world.xml",
     domain: "news.kagi.com",
     description: "World news curated by Kagi Search.",
     category: "NEWS",
@@ -277,18 +369,12 @@ export const SUGGESTED_FEEDS: SuggestedFeed[] = [
     category: "NEWS",
   },
   {
-    name: "NPR: World Story of the Day",
-    url: "https://feeds.npr.org/1056/rss.xml",
-    domain: "npr.org",
-    description: "NPR's daily featured world news story.",
-    category: "NEWS",
-  },
-  {
     name: "Repubblica.it",
     url: "https://www.repubblica.it/rss/homepage/rss2.0.xml",
     domain: "repubblica.it",
     description: "Prima pagina de La Repubblica.",
     category: "NEWS",
+    lang: "it",
   },
   {
     name: "Wikipedia: Current Events",
@@ -306,10 +392,11 @@ export const SUGGESTED_FEEDS: SuggestedFeed[] = [
   },
   {
     name: "Adnkronos: Ultimora",
-    url: "https://www.adnkronos.com/rss/ultimora",
+    url: "https://www.adnkronos.com/RSS_Ultimora.xml",
     domain: "adnkronos.com",
     description: "Ultime notizie dall'Adnkronos.",
     category: "NEWS",
+    lang: "it",
   },
   {
     name: "Reuters",
@@ -355,14 +442,14 @@ export const SUGGESTED_FEEDS: SuggestedFeed[] = [
   },
   {
     name: "Washington Post: Politics",
-    url: "https://www.washingtonpost.com/arcio/rss/category/politics/",
+    url: "https://feeds.washingtonpost.com/rss/politics",
     domain: "washingtonpost.com",
     description: "Political news and analysis from The Washington Post.",
     category: "NEWS",
   },
   {
     name: "Washington Post: Opinions",
-    url: "https://www.washingtonpost.com/arcio/rss/category/opinions/",
+    url: "https://feeds.washingtonpost.com/rss/opinions",
     domain: "washingtonpost.com",
     description: "Opinion and commentary from The Washington Post.",
     category: "NEWS",
@@ -395,40 +482,99 @@ export const SUGGESTED_FEEDS: SuggestedFeed[] = [
     description: "Local news from the Washington, D.C. area.",
     category: "NEWS",
   },
+  {
+    name: "Al Jazeera",
+    url: "https://www.aljazeera.com/xml/rss/all.xml",
+    domain: "aljazeera.com",
+    description: "International news with wide coverage of the Global South.",
+    category: "NEWS",
+  },
+  {
+    name: "ProPublica",
+    url: "https://feeds.propublica.org/propublica/main",
+    domain: "propublica.org",
+    description: "Independent, nonprofit investigative journalism.",
+    category: "NEWS",
+  },
+  {
+    name: "Internazionale",
+    url: "https://www.internazionale.it/sitemaps/rss.xml",
+    domain: "internazionale.it",
+    description: "Italian weekly bringing together the best of the world press.",
+    category: "NEWS",
+    lang: "it",
+  },
+  {
+    name: "Valigia Blu",
+    url: "https://www.valigiablu.it/feed/",
+    domain: "valigiablu.it",
+    description: "Italian independent journalism, fact-checking, and media analysis.",
+    category: "NEWS",
+    lang: "it",
+  },
+  {
+    name: "Domani",
+    url: "https://www.editorialedomani.it/rss",
+    domain: "editorialedomani.it",
+    description: "Italian daily newspaper: politics, economy, and world news.",
+    category: "NEWS",
+    lang: "it",
+  },
   // PODCAST
   {
     name: "Dwarkesh Podcast",
-    url: "https://www.dwarkesh.com/feed/podcast/",
+    url: "https://api.substack.com/feed/podcast/69345.rss",
     domain: "dwarkesh.com",
     description: "Long-form interviews with leading figures in tech, science, and history.",
+    category: "PODCAST",
+  },
+  {
+    name: "Making Sense with Sam Harris",
+    url: "https://wakingup.libsyn.com/rss",
+    domain: "samharris.org",
+    description: "Philosophy, neuroscience, politics, and the nature of consciousness.",
     category: "PODCAST",
   },
   {
     name: "Lex Fridman Podcast",
     url: "https://lexfridman.com/feed/podcast/",
     domain: "lexfridman.com",
-    description: "Long-form conversations on AI, science, and the human experience.",
+    description: "Long conversations on science, technology, history, and power.",
     category: "PODCAST",
   },
   {
     name: "The Ezra Klein Show",
-    url: "https://feeds.simplecast.com/82Fl35Px",
+    url: "https://feeds.simplecast.com/82FI35Px",
     domain: "nytimes.com",
-    description: "NYT journalist Ezra Klein on politics, ideas, and how to think about big questions.",
+    description: "Ezra Klein's conversations on politics, ideas, and how we live.",
     category: "PODCAST",
   },
   {
     name: "The Tim Ferriss Show",
     url: "https://rss.art19.com/tim-ferriss-show",
     domain: "tim.blog",
-    description: "Interviews with world-class performers across business, sports, and the arts.",
+    description: "Interviews with top performers on their habits, tools, and routines.",
     category: "PODCAST",
   },
   {
-    name: "Making Sense with Sam Harris",
-    url: "https://rss.samharris.org/feed/",
-    domain: "samharris.org",
-    description: "Philosophy, neuroscience, politics, and the nature of consciousness.",
+    name: "Hard Fork",
+    url: "https://feeds.simplecast.com/l2i9YnTd",
+    domain: "nytimes.com",
+    description: "Kevin Roose and Casey Newton on the week in technology.",
+    category: "PODCAST",
+  },
+  {
+    name: "99% Invisible",
+    url: "https://feeds.99percentinvisible.org/99percentinvisible",
+    domain: "99percentinvisible.org",
+    description: "Stories about the design and architecture we never notice.",
+    category: "PODCAST",
+  },
+  {
+    name: "Radiolab",
+    url: "https://feeds.feedburner.com/radiolab",
+    domain: "radiolab.org",
+    description: "Curious investigations into science, philosophy, and the human experience.",
     category: "PODCAST",
   },
   // SCIENCE
@@ -448,7 +594,7 @@ export const SUGGESTED_FEEDS: SuggestedFeed[] = [
   },
   {
     name: "Kagi News: Science",
-    url: "https://news.kagi.com/science.rss",
+    url: "https://news.kagi.com/science.xml",
     domain: "news.kagi.com",
     description: "Science news curated by Kagi Search.",
     category: "SCIENCE",
@@ -467,19 +613,41 @@ export const SUGGESTED_FEEDS: SuggestedFeed[] = [
     description: "Health and medical news from The New York Times.",
     category: "SCIENCE",
   },
+  {
+    name: "Quanta Magazine",
+    url: "https://www.quantamagazine.org/feed/",
+    domain: "quantamagazine.org",
+    description: "Deep, accessible reporting on math, physics, biology, and computer science.",
+    category: "SCIENCE",
+  },
+  {
+    name: "Nautilus",
+    url: "https://nautil.us/feed/",
+    domain: "nautil.us",
+    description: "Science connected to culture, philosophy, and everyday life.",
+    category: "SCIENCE",
+  },
+  {
+    name: "Knowable Magazine",
+    url: "https://knowablemagazine.org/rss",
+    domain: "knowablemagazine.org",
+    description: "Research explained by and with the scientists who do it.",
+    category: "SCIENCE",
+  },
+  {
+    name: "Query Online",
+    url: "https://www.queryonline.it/feed/",
+    domain: "queryonline.it",
+    description: "Italian science and critical thinking magazine from CICAP.",
+    category: "SCIENCE",
+    lang: "it",
+  },
   // SPORT
   {
     name: "Dynasty League Football",
     url: "https://dynastyleaguefootball.com/feed",
     domain: "dynastyleaguefootball.com",
     description: "Fantasy football strategy, rankings, and dynasty league analysis.",
-    category: "SPORT",
-  },
-  {
-    name: "MLB.com Blogs",
-    url: "https://mlbcomblogs.mlblogs.com/feed",
-    domain: "mlblogs.com",
-    description: "MLB news and commentary via MLB Blogs Network.",
     category: "SPORT",
   },
   {
@@ -491,7 +659,7 @@ export const SUGGESTED_FEEDS: SuggestedFeed[] = [
   },
   {
     name: "Kagi News: Sports",
-    url: "https://news.kagi.com/sports.rss",
+    url: "https://news.kagi.com/sports.xml",
     domain: "news.kagi.com",
     description: "Sports news curated by Kagi Search.",
     category: "SPORT",
@@ -559,6 +727,14 @@ export const SUGGESTED_FEEDS: SuggestedFeed[] = [
     description: "NBA news from Yahoo Sports.",
     category: "SPORT",
   },
+  {
+    name: "Ultimo Uomo",
+    url: "https://www.ultimouomo.com/feed/",
+    domain: "ultimouomo.com",
+    description: "Italian long-form sports writing and analysis.",
+    category: "SPORT",
+    lang: "it",
+  },
   // TECH
   {
     name: "Hacker News",
@@ -569,14 +745,14 @@ export const SUGGESTED_FEEDS: SuggestedFeed[] = [
   },
   {
     name: "IEEE Spectrum",
-    url: "https://spectrum.ieee.org/customfeeds/feed/all-topics",
+    url: "https://spectrum.ieee.org/feeds/feed.rss",
     domain: "spectrum.ieee.org",
     description: "Engineering and technology news from IEEE Spectrum.",
     category: "TECH",
   },
   {
     name: "Kagi News: Technology",
-    url: "https://news.kagi.com/tech.rss",
+    url: "https://news.kagi.com/tech.xml",
     domain: "news.kagi.com",
     description: "Tech news curated by Kagi Search.",
     category: "TECH",
@@ -635,6 +811,42 @@ export const SUGGESTED_FEEDS: SuggestedFeed[] = [
     url: "https://multivrss.com/blog/it.xml",
     domain: "multivrss.com",
     description: "Guide, note di prodotto e manuali brevi da MultivRSS.",
+    category: "TECH",
+    lang: "it",
+  },
+  {
+    name: "Ars Technica",
+    url: "https://feeds.arstechnica.com/arstechnica/index",
+    domain: "arstechnica.com",
+    description: "In-depth technology, science, and policy news.",
+    category: "TECH",
+  },
+  {
+    name: "LWN.net",
+    url: "https://lwn.net/headlines/rss",
+    domain: "lwn.net",
+    description: "News and analysis from the Linux and free software world.",
+    category: "TECH",
+  },
+  {
+    name: "Pluralistic",
+    url: "https://pluralistic.net/feed/",
+    domain: "pluralistic.net",
+    description: "Cory Doctorow's daily links and essays on tech, power, and the internet.",
+    category: "TECH",
+  },
+  {
+    name: "Rest of World",
+    url: "https://restofworld.org/feed/latest/",
+    domain: "restofworld.org",
+    description: "How technology shapes lives outside the Western bubble.",
+    category: "TECH",
+  },
+  {
+    name: "Daring Fireball",
+    url: "https://daringfireball.net/feeds/main",
+    domain: "daringfireball.net",
+    description: "John Gruber on Apple, technology, and design.",
     category: "TECH",
   },
 ];

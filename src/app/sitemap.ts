@@ -13,6 +13,7 @@ const STATIC_PATHS: Array<{ path: string; priority: number; langs?: readonly str
   { path: "/manifesto", priority: 0.7 },
   { path: "/guide", priority: 0.8 },
   { path: "/sources", priority: 0.8 },
+  { path: "/today", priority: 0.8 },
   { path: "/faq", priority: 0.7 },
   { path: "/changelog", priority: 0.5 },
   { path: "/blog", priority: 0.7 },

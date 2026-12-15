@@ -64,8 +64,15 @@ const MAX_BODY_BYTES = 2_000_000;
 // (which gets the same guard via its requestOptions.lookup, see `parser` below).
 export async function safeFetchText(
   targetUrl: string,
-  opts: { headers?: Record<string, string>; timeoutMs?: number } = {},
-): Promise<{ status: number; contentType: string; body: string; finalUrl: string }> {
+  opts: {
+    headers?: Record<string, string>;
+    timeoutMs?: number;
+    // Past MAX_BODY_BYTES, stop reading and return what arrived so far
+    // (truncated: true) instead of failing. Used for large feeds, see
+    // fetchAndParseFeed().
+    truncateOversized?: boolean;
+  } = {},
+): Promise<{ status: number; contentType: string; body: string; finalUrl: string; truncated: boolean }> {
   let current = targetUrl;
 
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
@@ -83,7 +90,7 @@ export async function safeFetchText(
     }
     const client = parsed.protocol === 'https:' ? https : http;
 
-    const result = await new Promise<{ redirectTo: string } | { status: number; contentType: string; body: string; finalUrl: string }>((resolve, reject) => {
+    const result = await new Promise<{ redirectTo: string } | { status: number; contentType: string; body: string; finalUrl: string; truncated: boolean }>((resolve, reject) => {
       const req = client.get(
         current,
         {
@@ -107,12 +114,17 @@ export async function safeFetchText(
           res.on('data', (chunk: string) => {
             bytes += Buffer.byteLength(chunk);
             if (bytes > MAX_BODY_BYTES) {
-              req.destroy(new Error('Response too large'));
+              if (opts.truncateOversized) {
+                resolve({ status, contentType: res.headers['content-type'] ?? '', body, finalUrl: current, truncated: true });
+                req.destroy();
+              } else {
+                req.destroy(new Error('Response too large'));
+              }
               return;
             }
             body += chunk;
           });
-          res.on('end', () => resolve({ status, contentType: res.headers['content-type'] ?? '', body, finalUrl: current }));
+          res.on('end', () => resolve({ status, contentType: res.headers['content-type'] ?? '', body, finalUrl: current, truncated: false }));
         },
       );
       req.on('timeout', () => req.destroy(new Error('Request timed out')));
@@ -274,12 +286,34 @@ export type ParsedFeed = Awaited<ReturnType<typeof parser.parseString>>;
 // already-fetched body to rss-parser for XML parsing — rss-parser's own
 // parseURL() must never be called on a raw user/feed-supplied URL, since its
 // built-in redirect-following has no SSRF guard at all.
-async function fetchAndParseFeed(feedUrl: string): Promise<ParsedFeed> {
+//
+// Feeds bigger than MAX_BODY_BYTES (typically podcasts with years of episodes)
+// are read only up to the limit and cut after the last complete item, which
+// keeps the newest entries since feeds list them newest first.
+export async function fetchAndParseFeed(feedUrl: string): Promise<ParsedFeed> {
   const res = await safeFetchText(feedUrl, {
     timeoutMs: 10000,
     headers: { Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml, */*' },
+    truncateOversized: true,
   });
-  return parser.parseString(res.body);
+  if (!res.truncated) return parser.parseString(res.body);
+  const cut = truncateFeedXml(res.body);
+  if (cut === null) throw new Error('Response too large');
+  return parser.parseString(cut);
+}
+
+// Cuts a partial RSS/Atom/RDF document after its last complete item or entry
+// and closes the open root elements so it parses. Returns null when no
+// complete item made it into the partial body.
+export function truncateFeedXml(partial: string): string | null {
+  const itemEnd = partial.lastIndexOf('</item>');
+  const entryEnd = partial.lastIndexOf('</entry>');
+  if (itemEnd === -1 && entryEnd === -1) return null;
+  if (entryEnd > itemEnd) return `${partial.slice(0, entryEnd + '</entry>'.length)}</feed>`;
+  const head = partial.slice(0, itemEnd + '</item>'.length);
+  // RSS 1.0 (RDF): items are siblings of <channel>, directly under <rdf:RDF>.
+  if (/<rdf:RDF[\s>]/.test(partial)) return `${head}</rdf:RDF>`;
+  return `${head}</channel></rss>`;
 }
 
 export async function syncFeed(sourceId: string, prefetchedFeed?: ParsedFeed) {

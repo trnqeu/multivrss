@@ -1,11 +1,12 @@
 import { Worker } from 'bullmq'
-import { connection, feedScanQueue, savedFadingQueue, type FeedSyncJobData, type SavedEncounterJobData } from '@/lib/queue'
+import { connection, dailyPicksQueue, feedScanQueue, savedFadingQueue, type FeedSyncJobData, type SavedEncounterJobData } from '@/lib/queue'
 import { syncFeed } from '@/lib/rss'
 import { DomainGate } from '@/lib/domain-gate'
-import { triggerRevalidate } from '@/lib/revalidate'
+import { triggerRevalidate, triggerRevalidateDailyPicks } from '@/lib/revalidate'
 import { runFeedSyncScan } from '@/lib/feed-sync-scheduler'
 import { runSavedFading } from '@/lib/saved-fading'
 import { applyEncounters, backfillUrlKeys } from '@/lib/fading-encounters'
+import { buildDailyEdition } from '@/lib/daily-picks'
 
 const gate = new DomainGate(2)
 
@@ -62,11 +63,29 @@ const encounterWorker = new Worker<SavedEncounterJobData>(
   { connection, concurrency: 5 }
 )
 
+// Nightly "Today's picks" edition from the suggested feeds (/[lang]/today).
+// Feeds that fail or come back empty are logged by name: that's the cue to
+// fix or drop them in src/lib/suggested-feeds.ts.
+const dailyPicksWorker = new Worker(
+  'daily-picks',
+  async () => {
+    const { editionDate, picked, feedsOk, feedsFailed } = await buildDailyEdition()
+    console.log(`Daily picks ${editionDate.toISOString().slice(0, 10)}: ${picked} picks from ${feedsOk} feeds`)
+    if (feedsFailed.length > 0) {
+      console.warn(`Daily picks: ${feedsFailed.length} suggested feeds failed or empty:`)
+      for (const { name, reason } of feedsFailed) console.warn(`  - ${name}: ${reason}`)
+    }
+    await triggerRevalidateDailyPicks()
+  },
+  { connection }
+)
+
 const shutdown = async () => {
   await worker.close()
   await scanWorker.close()
   await fadingWorker.close()
   await encounterWorker.close()
+  await dailyPicksWorker.close()
   process.exit(0)
 }
 
@@ -76,6 +95,7 @@ process.on('SIGINT', shutdown)
 Promise.all([
   feedScanQueue.upsertJobScheduler('stale-feed-scan', { every: SCAN_INTERVAL_MS }),
   savedFadingQueue.upsertJobScheduler('saved-fading-daily', { pattern: '30 4 * * *' }),
+  dailyPicksQueue.upsertJobScheduler('daily-picks-daily', { pattern: '0 5 * * *' }),
 ])
   .then(() => console.log('Feed sync worker started'))
   .catch((err: unknown) => {

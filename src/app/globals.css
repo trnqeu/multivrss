@@ -395,3 +395,12 @@ a:focus-visible {
   border: 1px solid color-mix(in srgb, var(--foreground) 25%, transparent);
   line-height: 1.5;
 }
+/* Today's picks (/[lang]/today, dashboard Suggested): digest cards laid out in
+   a grid instead of bleeding out of a prose column. */
+.today-picks .digest-item { margin: 0; height: 100%; }
+.dark .today-picks .digest-item {
+  --paper-2: var(--background);
+  --ink-2: rgba(255, 255, 255, .72);
+  --ink-3: rgba(255, 255, 255, .6);
+  border: 2px solid var(--foreground);
+}

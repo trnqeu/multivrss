@@ -15,3 +15,21 @@ export async function triggerRevalidate(userId: string): Promise<void> {
     console.error(`Revalidation failed for userId ${userId}: ${res.status}`);
   }
 }
+
+// Cache tag of the shared "Today's picks" edition (src/lib/daily-picks-edition.ts).
+export const DAILY_PICKS_TAG = 'daily-picks';
+
+// Called by the worker after it writes a new edition.
+export async function triggerRevalidateDailyPicks(): Promise<void> {
+  const res = await fetch(`${process.env.NEXTAUTH_URL}/api/internal/revalidate`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-internal-secret': process.env.INTERNAL_SECRET ?? '',
+    },
+    body: JSON.stringify({ scope: 'daily-picks' }),
+  });
+  if (!res.ok) {
+    console.error(`Daily picks revalidation failed: ${res.status}`);
+  }
+}
