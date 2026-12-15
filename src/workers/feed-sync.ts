@@ -72,7 +72,8 @@ const dailyPicksWorker = new Worker(
     const { editionDate, picked, feedsOk, feedsFailed } = await buildDailyEdition()
     console.log(`Daily picks ${editionDate.toISOString().slice(0, 10)}: ${picked} picks from ${feedsOk} feeds`)
     if (feedsFailed.length > 0) {
-      console.warn(`Daily picks: ${feedsFailed.length} suggested feeds failed or empty: ${feedsFailed.join(', ')}`)
+      console.warn(`Daily picks: ${feedsFailed.length} suggested feeds failed or empty:`)
+      for (const { name, reason } of feedsFailed) console.warn(`  - ${name}: ${reason}`)
     }
     await triggerRevalidateDailyPicks()
   },

@@ -6,7 +6,7 @@ import { buildDailyEdition } from "../src/lib/daily-picks";
 buildDailyEdition()
   .then(({ editionDate, picked, feedsOk, feedsFailed }) => {
     console.log(`Edition ${editionDate.toISOString().slice(0, 10)}: ${picked} picks from ${feedsOk} feeds`);
-    if (feedsFailed.length > 0) console.log(`Failed or empty: ${feedsFailed.join(", ")}`);
+    for (const { name, reason } of feedsFailed) console.log(`  failed: ${name}: ${reason}`);
     process.exit(0);
   })
   .catch((err: unknown) => {

@@ -52,13 +52,24 @@ async function fetchCandidates(
   return candidates;
 }
 
+export type FailedFeed = { name: string; reason: string };
+
 export type DailyEditionResult = {
   editionDate: Date;
   picked: number;
   feedsOk: number;
-  // Names of suggested feeds that failed or had no items: worth a look.
-  feedsFailed: string[];
+  // Suggested feeds that failed or had no items, with why: worth a look.
+  feedsFailed: FailedFeed[];
 };
+
+const MAX_REASON_LENGTH = 160;
+
+// One-line, bounded error message for the worker log.
+function failureReason(err: unknown): string {
+  const message = err instanceof Error ? err.message : String(err);
+  const line = message.replace(/\s+/g, " ").trim() || "unknown error";
+  return line.length > MAX_REASON_LENGTH ? `${line.slice(0, MAX_REASON_LENGTH - 1)}…` : line;
+}
 
 export async function buildDailyEdition(now: Date = new Date()): Promise<DailyEditionResult> {
   const editionDate = editionDateFor(now);
@@ -67,10 +78,12 @@ export async function buildDailyEdition(now: Date = new Date()): Promise<DailyEd
 
   const results = await Promise.allSettled(feeds.map((f) => fetchCandidates(f, gate)));
   const candidates: PickCandidate[] = [];
-  const feedsFailed: string[] = [];
+  const feedsFailed: FailedFeed[] = [];
   results.forEach((r, i) => {
-    if (r.status === "fulfilled" && r.value.length > 0) candidates.push(...r.value);
-    else feedsFailed.push(feeds[i].name);
+    const name = feeds[i].name;
+    if (r.status === "rejected") feedsFailed.push({ name, reason: failureReason(r.reason) });
+    else if (r.value.length === 0) feedsFailed.push({ name, reason: "no items with a usable link" });
+    else candidates.push(...r.value);
   });
 
   const recent = await prisma.dailyPick.findMany({
