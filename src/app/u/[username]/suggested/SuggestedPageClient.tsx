@@ -6,15 +6,18 @@ import type { SuggestedCategory } from "@/lib/suggested-feeds";
 
 interface Props {
   suggested: SuggestedCategory[];
-  // Server-rendered "Today's picks" section, shown above the feed directory.
+  view: "sources" | "today";
+  // Server-rendered view switcher (Sources / Today's picks).
+  tabs: ReactNode;
+  // Server-rendered "Today's picks" section, only passed for that view.
   todayPicks: ReactNode;
 }
 
-export default function SuggestedPageClient({ suggested, todayPicks }: Props) {
+export default function SuggestedPageClient({ suggested, view, tabs, todayPicks }: Props) {
   return (
     <main className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden relative scroll-smooth bg-background">
-      {todayPicks}
-      <SuggestedFeedsBrowser suggested={suggested} />
+      {tabs}
+      {view === "today" ? todayPicks : <SuggestedFeedsBrowser suggested={suggested} />}
     </main>
   );
 }
