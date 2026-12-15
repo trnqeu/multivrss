@@ -20,8 +20,12 @@ const MAX_BULK = 30;
 // Handler), not during a Server Component's render — see
 // createFeedSourceForUser() in src/app/actions/feeds.ts.
 export async function GET(req: NextRequest) {
+    // Absolute redirects from NEXTAUTH_URL, not req.url: behind the reverse
+    // proxy req.url carries the container's internal host (same as
+    // src/app/share-target/route.ts).
+    const baseUrl = process.env.NEXTAUTH_URL ?? req.url;
     const session = await getServerSession(authOptions);
-    if (!session) return NextResponse.redirect(new URL("/login", req.url));
+    if (!session) return NextResponse.redirect(new URL("/login", baseUrl));
 
     const username = session.user.username;
     const { searchParams } = req.nextUrl;
@@ -40,7 +44,7 @@ export async function GET(req: NextRequest) {
         const query = result.success
             ? `added=${encodeURIComponent(feedName || feedUrl)}`
             : `addError=${encodeURIComponent(result.message || "Failed to add feed.")}`;
-        return NextResponse.redirect(new URL(`/u/${username}?${query}`, req.url));
+        return NextResponse.redirect(new URL(`/u/${username}?${query}`, baseUrl));
     }
 
     // Bulk resume target for the sources page's floating "add selected" bar
@@ -71,8 +75,8 @@ export async function GET(req: NextRequest) {
         const query = added > 0
             ? `added=${encodeURIComponent(`${added} sources`)}`
             : `addError=${encodeURIComponent("No new sources were added.")}`;
-        return NextResponse.redirect(new URL(`/u/${username}?${query}`, req.url));
+        return NextResponse.redirect(new URL(`/u/${username}?${query}`, baseUrl));
     }
 
-    return NextResponse.redirect(new URL(`/u/${username}`, req.url));
+    return NextResponse.redirect(new URL(`/u/${username}`, baseUrl));
 }

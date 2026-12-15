@@ -22,14 +22,18 @@ import { saveExternalLinkForUser } from "@/app/actions/saved-links";
 // Handler), not during a Server Component's render — see
 // saveExternalLinkForUser() in src/app/actions/saved-links.ts.
 export async function GET(req: NextRequest) {
+    // Absolute redirects from NEXTAUTH_URL, not req.url: behind the reverse
+    // proxy req.url carries the container's internal host (same as
+    // src/app/share-target/route.ts).
+    const baseUrl = process.env.NEXTAUTH_URL ?? req.url;
     const session = await getServerSession(authOptions);
-    if (!session) return NextResponse.redirect(new URL("/login", req.url));
+    if (!session) return NextResponse.redirect(new URL("/login", baseUrl));
 
     const username = session.user.username;
     const { searchParams } = req.nextUrl;
     const url = searchParams.get("url");
 
-    if (!url) return NextResponse.redirect(new URL(`/u/${username}/saved`, req.url));
+    if (!url) return NextResponse.redirect(new URL(`/u/${username}/saved`, baseUrl));
 
     const title = searchParams.get("title") || undefined;
     const result = await saveExternalLinkForUser(session.user.id, username, { url, title });
@@ -37,5 +41,5 @@ export async function GET(req: NextRequest) {
     const query = result.success
         ? `saved=${encodeURIComponent(title || url)}`
         : `saveError=${encodeURIComponent(result.message || "Failed to save link.")}`;
-    return NextResponse.redirect(new URL(`/u/${username}/saved?${query}`, req.url));
+    return NextResponse.redirect(new URL(`/u/${username}/saved?${query}`, baseUrl));
 }
