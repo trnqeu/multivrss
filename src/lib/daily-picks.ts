@@ -4,7 +4,7 @@ import { DomainGate } from "./domain-gate";
 import { SUGGESTED_FEEDS, type SuggestedFeed } from "./suggested-feeds";
 import { decodeHtmlEntities, stripHtml } from "./utils";
 import { urlKey } from "./url-key";
-import { selectPicks, truncateExcerpt, type PickCandidate } from "./daily-picks-select";
+import { cleanExcerpt, selectPicks, truncateExcerpt, type PickCandidate } from "./daily-picks-select";
 
 // Builds the daily "Today's picks" edition: fetches every suggested feed,
 // picks a few fresh articles per category (src/lib/daily-picks-select.ts) and
@@ -37,11 +37,12 @@ async function fetchCandidates(
     if (!key) continue;
     const pubTime = item.isoDate ? Date.parse(item.isoDate) : NaN;
     const raw = item.contentSnippet || stripHtml(item.summary || item.content || "");
+    const title = decodeHtmlEntities(item.title ?? "").trim().slice(0, MAX_TITLE_LENGTH);
     candidates.push({
-      title: decodeHtmlEntities(item.title ?? "").trim().slice(0, MAX_TITLE_LENGTH),
+      title,
       link,
       urlKey: key,
-      excerpt: truncateExcerpt(decodeHtmlEntities(raw)),
+      excerpt: truncateExcerpt(cleanExcerpt(decodeHtmlEntities(raw), title)),
       pubDate: Number.isNaN(pubTime) ? null : new Date(pubTime),
       sourceName: feed.name,
       feedUrl: feed.url,

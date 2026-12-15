@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+    cleanExcerpt,
     selectPicks,
     truncateExcerpt,
     seededHash,
@@ -114,5 +115,35 @@ describe('seededHash', () => {
     it('is stable', () => {
         expect(seededHash('abc')).toBe(seededHash('abc'));
         expect(seededHash('abc')).not.toBe(seededHash('abd'));
+    });
+});
+
+describe('cleanExcerpt', () => {
+    it('drops a repeated title and a byline block ending in a date', () => {
+        const raw = 'La retorica dell’IA\n\nEnrico Manera\nAnita Romanello\nMar, 15/12/2026 - 03:10\n\n   \nLa disponibilità dell’IA sta producendo una riflessione.';
+        expect(cleanExcerpt(raw, 'La retorica dell’IA')).toBe('La disponibilità dell’IA sta producendo una riflessione.');
+    });
+
+    it('drops a repeated title from a single-line summary', () => {
+        expect(cleanExcerpt('Big News Today the council voted.', 'Big News')).toBe('Today the council voted.');
+    });
+
+    it('leaves ordinary summaries alone', () => {
+        const raw = 'The actress is giving an explosive performance.\nIt runs until March.';
+        expect(cleanExcerpt(raw, 'Rosamund Pike')).toBe('The actress is giving an explosive performance. It runs until March.');
+    });
+
+    it('keeps a date that sits inside the text', () => {
+        const raw = 'On 15/12/2026 the museum reopened its doors after a long restoration that lasted three years and cost a fortune.';
+        expect(cleanExcerpt(raw, 'Museum')).toBe(raw);
+    });
+
+    it('drops the WordPress "appeared first on" footer', () => {
+        expect(cleanExcerpt('The post 2027 Is Our Last Chance appeared first on NOEMA.', '2027 Is Our Last Chance')).toBe('');
+        expect(cleanExcerpt('A real summary. The post Title appeared first on Site.', 'Title')).toBe('A real summary.');
+    });
+
+    it('keeps a summary that is only the title', () => {
+        expect(cleanExcerpt('Saturday Morning Breakfast Cereal', 'Saturday Morning Breakfast Cereal')).toBe('Saturday Morning Breakfast Cereal');
     });
 });

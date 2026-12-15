@@ -42,6 +42,45 @@ export function seededHash(input: string): number {
   return hash >>> 0;
 }
 
+// Short lines (author, date) that some feeds put before the summary text.
+const BYLINE_MAX_LENGTH = 80;
+const BYLINE_SCAN_LINES = 6;
+const DATE_RE = /\b\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}\b|\b\d{4}-\d{2}-\d{2}\b/;
+
+// WordPress's default feed footer: "The post X appeared first on Site."
+const WP_FOOTER_RE = /\s*The post .+ appeared first on [^.]+\.?\s*$/;
+
+function normalizeForCompare(text: string): string {
+  return text.replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+// Removes what some feeds repeat at the top of the summary: the article title
+// and a byline block (short lines ending in a date line, e.g. Drupal's
+// "Author | Editor | Tue, 15/12/2026 - 03:10"). Expects the raw text with its
+// line breaks; returns it on one line.
+export function cleanExcerpt(raw: string, title: string): string {
+  let lines = raw.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  const normalizedTitle = normalizeForCompare(title);
+
+  if (lines.length > 1 && normalizedTitle && normalizeForCompare(lines[0]) === normalizedTitle) {
+    lines = lines.slice(1);
+  }
+
+  const head = lines.slice(0, BYLINE_SCAN_LINES);
+  const dateIndex = head.findIndex((l) => l.length <= BYLINE_MAX_LENGTH && DATE_RE.test(l));
+  const headIsShort = head.slice(0, dateIndex + 1).every((l) => l.length <= BYLINE_MAX_LENGTH);
+  if (dateIndex !== -1 && headIsShort && lines.length > dateIndex + 1) {
+    lines = lines.slice(dateIndex + 1);
+  }
+
+  let text = lines.join(" ").replace(/\s+/g, " ").replace(WP_FOOTER_RE, "").trim();
+  // Same title repetition in a summary that had no line breaks.
+  if (normalizedTitle && text.toLowerCase().startsWith(`${normalizedTitle} `)) {
+    text = text.slice(normalizedTitle.length).trim();
+  }
+  return text;
+}
+
 // Shortens text to at most `max` characters, cutting at a word boundary.
 export function truncateExcerpt(text: string, max: number = EXCERPT_MAX_LENGTH): string {
   const clean = text.replace(/\s+/g, " ").trim();
